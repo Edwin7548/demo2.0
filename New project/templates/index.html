@@ -1,0 +1,383 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="dashboard-intro">
+    <div>
+        <span class="section-eyebrow">Portfolio workspace</span>
+        <h2>Track companies, build watchlists, and screen opportunities faster.</h2>
+        <p>Use the existing analytics engine with a cleaner workspace designed for quicker review and easier watchlist management.</p>
+    </div>
+    <div class="hero-mini-card">
+        <span class="hero-mini-label">Coverage</span>
+        <strong>6 companies</strong>
+        <p>Search, compare, and organize the current universe without touching backend logic.</p>
+    </div>
+</section>
+
+<div class="view-tab-bar">
+    <button class="view-tab active" data-target="search-view">Search</button>
+    <button class="view-tab" data-target="watchlist-view">My Watchlists</button>
+    <button class="view-tab" data-target="screener-view">Screens and Alerts</button>
+</div>
+
+<div id="search-view" class="view-section">
+    <section class="hero-section">
+        <div class="section-heading center">
+            <span class="section-eyebrow">Company lookup</span>
+            <h3>Search a company and open its analytics dashboard.</h3>
+            <p>The layout is inspired by professional market tools while keeping your current data and interactions intact.</p>
+        </div>
+
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Search company name or ticker" autocomplete="off">
+            <button id="searchBtn" type="button" aria-label="Search company">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </button>
+            <div id="searchResults" class="search-dropdown"></div>
+        </div>
+
+        <div class="available-tags">
+            <p>Popular names</p>
+            <span class="tag" data-company="TCS">TCS</span>
+            <span class="tag" data-company="AXISBANK">AXISBANK</span>
+            <span class="tag" data-company="MARUTI">MARUTI</span>
+            <span class="tag" data-company="HDFC BANK">HDFC BANK</span>
+            <span class="tag" data-company="INFY">INFY</span>
+            <span class="tag" data-company="HYUNDAI">HYUNDAI</span>
+        </div>
+    </section>
+
+    <section id="search-result-panel" class="result-panel" style="display: none;">
+        <div class="panel-title-row">
+            <div>
+                <span class="section-eyebrow">Latest snapshot</span>
+                <h3 id="result-company-name"></h3>
+                <p class="muted-copy">Latest trading data from the current dataset.</p>
+            </div>
+            <a id="result-company-link" href="#" class="modern-btn primary-btn result-link">View full dashboard</a>
+        </div>
+        <div class="table-container">
+            <div class="table-scroll">
+                <table class="modern-table" id="searchResultTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Open</th>
+                            <th>High</th>
+                            <th>Low</th>
+                            <th>Close</th>
+                            <th>Volume</th>
+                        </tr>
+                    </thead>
+                    <tbody id="searchResultBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div id="watchlist-view" class="view-section" style="display: none;">
+    <section class="watchlist-page-header">
+        <div>
+            <span class="section-eyebrow">Saved lists</span>
+            <h2>My watchlists</h2>
+            <p>Build focused lists and review companies by category in a cleaner table-first layout.</p>
+        </div>
+        <button id="openCreateWatchlistModal" class="modern-btn primary-btn">Create watchlist</button>
+    </section>
+
+    <section class="watchlist-workspace">
+        <div class="watchlist-toolbar-card">
+            <div class="watchlist-breadcrumb">My default list / Manage companies</div>
+            <div class="watchlist-toolbar-row">
+                <div class="watchlist-select-group">
+                    <label for="watchlistSelect">Active watchlist</label>
+                    <select id="watchlistSelect" class="modern-select watchlist-select"></select>
+                </div>
+                <div class="watchlist-actions">
+                    <button id="createWatchlistBtn" class="modern-btn" type="button">New list</button>
+                    <button id="deleteWatchlistBtn" class="modern-btn danger-btn" type="button">Delete</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="watchlist-categories">
+            <div class="accordion-item expanded" data-category="IT">
+                <div class="accordion-header">
+                    <div>
+                        <span class="accordion-kicker">Sector</span>
+                        <h3>IT stocks</h3>
+                    </div>
+                    <span class="accordion-icon">v</span>
+                </div>
+                <div class="accordion-body">
+                    <div class="category-search-bar">
+                        <div class="category-form-copy">
+                            <label>Company name</label>
+                            <p>Add companies to this list using the existing watchlist API.</p>
+                        </div>
+                        <div class="category-form-row">
+                            <div class="search-input-wrapper">
+                                <input type="text" class="modern-input cat-search-input" placeholder="Search IT companies such as TCS or INFY">
+                                <div class="cat-search-dropdown" style="display:none;"></div>
+                            </div>
+                            <button class="modern-btn primary-btn cat-add-btn" type="button">Add company</button>
+                        </div>
+                    </div>
+                    <div class="table-container category-table-card">
+                        <div class="table-scroll">
+                            <table class="modern-table cat-table">
+                                <thead class="screener-table-header">
+                                    <tr>
+                                        <th>Company</th>
+                                        <th>Date</th>
+                                        <th>Open</th>
+                                        <th>High</th>
+                                        <th>Low</th>
+                                        <th>Close</th>
+                                        <th>Signal</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td colspan="8" class="empty-row">No stocks added yet.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" data-category="Automobile">
+                <div class="accordion-header">
+                    <div>
+                        <span class="accordion-kicker">Sector</span>
+                        <h3>Automobile stocks</h3>
+                    </div>
+                    <span class="accordion-icon">v</span>
+                </div>
+                <div class="accordion-body">
+                    <div class="category-search-bar">
+                        <div class="category-form-copy">
+                            <label>Company name</label>
+                            <p>Keep the same behavior and add stocks into the selected list only.</p>
+                        </div>
+                        <div class="category-form-row">
+                            <div class="search-input-wrapper">
+                                <input type="text" class="modern-input cat-search-input" placeholder="Search automobile companies such as MARUTI or HYUNDAI">
+                                <div class="cat-search-dropdown" style="display:none;"></div>
+                            </div>
+                            <button class="modern-btn primary-btn cat-add-btn" type="button">Add company</button>
+                        </div>
+                    </div>
+                    <div class="table-container category-table-card">
+                        <div class="table-scroll">
+                            <table class="modern-table cat-table">
+                                <thead class="screener-table-header">
+                                    <tr>
+                                        <th>Company</th>
+                                        <th>Date</th>
+                                        <th>Open</th>
+                                        <th>High</th>
+                                        <th>Low</th>
+                                        <th>Close</th>
+                                        <th>Signal</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item" data-category="Banking">
+                <div class="accordion-header">
+                    <div>
+                        <span class="accordion-kicker">Sector</span>
+                        <h3>Banking stocks</h3>
+                    </div>
+                    <span class="accordion-icon">v</span>
+                </div>
+                <div class="accordion-body">
+                    <div class="category-search-bar">
+                        <div class="category-form-copy">
+                            <label>Company name</label>
+                            <p>A light card layout inspired by your screenshots, built on top of the current logic.</p>
+                        </div>
+                        <div class="category-form-row">
+                            <div class="search-input-wrapper">
+                                <input type="text" class="modern-input cat-search-input" placeholder="Search banking companies such as HDFC BANK or AXISBANK">
+                                <div class="cat-search-dropdown" style="display:none;"></div>
+                            </div>
+                            <button class="modern-btn primary-btn cat-add-btn" type="button">Add company</button>
+                        </div>
+                    </div>
+                    <div class="table-container category-table-card">
+                        <div class="table-scroll">
+                            <table class="modern-table cat-table">
+                                <thead class="screener-table-header">
+                                    <tr>
+                                        <th>Company</th>
+                                        <th>Date</th>
+                                        <th>Open</th>
+                                        <th>High</th>
+                                        <th>Low</th>
+                                        <th>Close</th>
+                                        <th>Signal</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div id="screener-view" class="view-section" style="display: none;">
+    <div class="watchlist-page-header">
+        <div>
+            <span class="section-eyebrow">Discovery tools</span>
+            <h2>Screens and alerts</h2>
+            <p>Filter companies using current technical and fundamental data, then keep a small alert tracker beside it.</p>
+        </div>
+    </div>
+
+    <div class="screener-split-layout">
+        <section class="screener-sidebar">
+            <div class="panel-header">
+                <span class="section-eyebrow">Filters</span>
+                <h3>Build a quick screen</h3>
+            </div>
+
+            <div id="filterRowsContainer" class="filter-rows">
+                <div class="screener-filter-row">
+                    <select class="modern-select filter-metric">
+                        <option value="RSI">RSI</option>
+                        <option value="SMA20">SMA 20</option>
+                        <option value="SMA50">SMA 50</option>
+                        <option value="Volume">Volume</option>
+                        <option value="CMP">Price (Rs.)</option>
+                        <option value="PE">P/E</option>
+                    </select>
+                    <select class="modern-select filter-operator">
+                        <option value=">">></option>
+                        <option value="<">&lt;</option>
+                        <option value=">=">>=</option>
+                        <option value="<=">&lt;=</option>
+                    </select>
+                    <input type="number" class="filter-value" placeholder="Value">
+                    <button class="remove-filter-btn" title="Remove" type="button">x</button>
+                </div>
+            </div>
+
+            <button id="addFilterBtn" class="modern-btn add-filter-btn" type="button">Add filter</button>
+
+            <hr class="screener-divider">
+
+            <div class="action-row">
+                <button id="runScreenBtn" class="modern-btn primary-btn" type="button">Run screen</button>
+                <button id="resetScreenBtn" class="modern-btn" type="button">Reset</button>
+            </div>
+        </section>
+
+        <section class="screener-content">
+            <div class="panel-title-row">
+                <div>
+                    <span class="section-eyebrow">Results</span>
+                    <h3 id="screenerResultsCount">0 Results</h3>
+                </div>
+            </div>
+
+            <div class="table-container screener-table-container">
+                <div class="table-scroll">
+                    <table class="modern-table" id="screenTable">
+                        <thead class="screener-table-header">
+                            <tr>
+                                <th>Company</th>
+                                <th>RSI</th>
+                                <th>SMA20</th>
+                                <th>SMA50</th>
+                                <th>Volume</th>
+                            </tr>
+                        </thead>
+                        <tbody id="screenTableBody">
+                            <tr>
+                                <td colspan="5" class="empty-row">Run a query to filter companies.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="analysis-card alerts-card">
+                <div class="panel-header">
+                    <span class="section-eyebrow">Tracker</span>
+                    <h3>My alerts</h3>
+                </div>
+                <div class="screener-query-row">
+                    <select id="alertCompany" class="modern-select">
+                        <option value="TCS">TCS</option>
+                        <option value="AXISBANK">AXISBANK</option>
+                        <option value="MARUTI">MARUTI</option>
+                        <option value="HDFC BANK">HDFC BANK</option>
+                        <option value="INFY">INFY</option>
+                        <option value="HYUNDAI">HYUNDAI</option>
+                    </select>
+                    <select id="alertMetric" class="modern-select">
+                        <option value="CMP">Price</option>
+                    </select>
+                    <select id="alertOperator" class="modern-select">
+                        <option value=">">Crosses above</option>
+                        <option value="<">Drops below</option>
+                    </select>
+                    <input type="number" id="alertValue" class="inline-input" placeholder="Target price">
+                    <button id="createAlertBtn" class="modern-btn primary-btn" type="button">Create alert</button>
+                </div>
+
+                <div id="alertsContainer" class="alerts-list">
+                    <div class="empty-inline-state">No alerts set yet.</div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div id="createWatchlistModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-card">
+        <div class="modal-header">
+            <div>
+                <div class="watchlist-breadcrumb">My watchlists / Create new watchlist</div>
+                <h3>Create new watchlist</h3>
+            </div>
+            <button id="closeCreateWatchlistModal" class="modal-close" type="button" aria-label="Close modal">x</button>
+        </div>
+        <form id="createWatchlistForm" class="modal-form">
+            <label for="watchlistNameInput">Name</label>
+            <input id="watchlistNameInput" class="modern-input" type="text" placeholder="Enter watchlist name" maxlength="80" required>
+            <div class="modal-actions">
+                <button type="submit" class="modern-btn primary-btn">Save watchlist</button>
+                <button type="button" id="cancelCreateWatchlist" class="modern-btn">Cancel</button>
+            </div>
+        </form>
+        <div class="modal-note">
+            <div class="modal-note-illustration"></div>
+            <p>Multiple watchlists help you keep ideas separated without changing the existing API, search, or company data flow.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}
+

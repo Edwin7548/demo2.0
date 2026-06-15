@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page stock-page" data-symbol="{{ stock.symbol }}" data-user="{{ user_id }}">
+  <section class="company-hero">
+    <div class="company-main">
+      <p class="eyebrow">{{ stock.exchange }} stock detail</p>
+      <div class="company-title-row">
+        <h1>{{ stock.name }}</h1>
+        <div class="price-summary">
+          <strong>Rs <span id="livePrice">{{ "%.2f"|format(stock.price) }}</span></strong>
+          <small class="positive">+0.35%</small>
+          <small>latest simulated quote</small>
+        </div>
+      </div>
+      <div class="company-links">
+        <a href="#">Website</a>
+        <a href="#">BSE: {{ stock.symbol.replace('.NS', '').replace('.BO', '') }}</a>
+        <a href="#">NSE: {{ stock.symbol }}</a>
+      </div>
+      <div class="company-switcher">
+        <label for="companySwitcherInput">Switch company</label>
+        <div class="company-switcher-box">
+          <input id="companySwitcherInput" type="text" placeholder="Search another company or symbol" autocomplete="off">
+          <div id="companySwitcherResults" class="company-switcher-results" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="ratio-panel">
+        <div><span>Market Cap</span><b>Rs {{ "%.0f"|format(stock.market_cap) }} Cr.</b></div>
+        <div><span>Current Price</span><b>Rs {{ "%.2f"|format(stock.price) }}</b></div>
+        <div><span>High / Low</span><b>Rs {{ "%.2f"|format(stock.high52) }} / {{ "%.2f"|format(stock.low52) }}</b></div>
+        <div><span>Stock P/E</span><b>{{ stock.pe }}</b></div>
+        <div><span>Dividend Yield</span><b>{{ stock.dividend_yield }}%</b></div>
+        <div><span>RSI</span><b>{{ stock.rsi }}</b></div>
+      </div>
+    </div>
+    <aside class="about-panel">
+      <h2>About</h2>
+      <p>{{ stock.name }} is tracked in MarketBuddy with live-style price movement, screening metrics, watchlist support, and alert-ready technical data for NSE/BSE workflows.</p>
+    </aside>
+  </section>
+
+  <section class="chart-box pro-chart">
+    <div class="chart-toolbar">
+      <div class="range-tabs">
+        <button class="range" data-range="1M">1M</button>
+        <button class="range" data-range="6M">6M</button>
+        <button class="range" data-range="1Y">1Yr</button>
+        <button class="range" data-range="3Y">3Yr</button>
+        <button class="range active" data-range="5Y">5Yr</button>
+        <button class="range" data-range="10Y">10Yr</button>
+        <button class="range" data-range="MAX">Max</button>
+      </div>
+      <div class="chart-mode-tabs">
+        <button class="mode active" data-mode="price">Price</button>
+        <button class="mode" data-mode="pe">PE Ratio</button>
+        <div class="more-metrics">
+          <button id="moreMetricsBtn" class="more-toggle" type="button">More <span aria-hidden="true">v</span></button>
+          <div id="moreMetricsMenu" class="more-menu" aria-hidden="true">
+            <button class="mode" data-mode="ps" type="button">Market Cap / Sales</button>
+          </div>
+        </div>
+        <button class="alert-chip" type="button">Alerts</button>
+      </div>
+    </div>
+    <div class="chart-canvas-wrap">
+      <canvas id="liveChart" width="1200" height="520"></canvas>
+      <div id="chartTooltip" class="chart-tooltip" aria-hidden="true"></div>
+    </div>
+    <div id="chartMetricValues" class="chart-metric-values"></div>
+    <div id="chartLegend" class="chart-legend">
+      <label data-metric="price"><input id="showPrice" type="checkbox" checked> Price on NSE</label>
+      <label data-metric="dma50"><input id="showSma" type="checkbox" checked> 50 DMA</label>
+      <label data-metric="dma200"><input id="showEma" type="checkbox" checked> 200 DMA</label>
+      <label data-metric="volume"><input id="showVolume" type="checkbox" checked> Volume</label>
+    </div>
+  </section>
+
+  <section class="ohlc-strip">
+    <div><span>Open</span><b id="ohlcOpen">Rs {{ "%.2f"|format(ohlc.open) }}</b></div>
+    <div><span>High</span><b id="ohlcHigh">Rs {{ "%.2f"|format(ohlc.high) }}</b></div>
+    <div><span>Low</span><b id="ohlcLow">Rs {{ "%.2f"|format(ohlc.low) }}</b></div>
+    <div><span>Close</span><b id="ohlcClose">Rs {{ "%.2f"|format(ohlc.close) }}</b></div>
+    <div><span>Volume</span><b id="ohlcVolume">{{ "{:,}".format(ohlc.volume) }}</b></div>
+  </section>
+
+  <section class="company-details-grid">
+    <div class="detail-panel">
+      <h2>Company Details</h2>
+      <p>{{ stock.name }} currently trades at Rs {{ "%.2f"|format(stock.price) }} with market cap of Rs {{ "%.0f"|format(stock.market_cap) }} Cr. The stock can be added to watchlists, screened through filters, and monitored with price alerts.</p>
+    </div>
+    <div class="detail-panel">
+      <h2>Growth Snapshot</h2>
+      <div class="mini-metrics">
+        <div><span>Profit Growth</span><b>{{ stock.profit_growth }}%</b></div>
+        <div><span>Revenue Growth</span><b>{{ stock.revenue_growth }}%</b></div>
+        <div><span>Volume</span><b>{{ "{:,}".format(stock.volume) }}</b></div>
+      </div>
+    </div>
+  </section>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/chart.js') }}"></script>{% endblock %}

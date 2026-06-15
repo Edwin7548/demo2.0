@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth admin-auth">
+  <div class="auth-panel auth-compact">
+    <h1>Admin Login</h1>
+    <p>Sign in with an admin email and password.</p>
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    {% if signup_error %}<div class="error">{{ signup_error }}</div>{% endif %}
+    {% if reset_error %}<div class="error">{{ reset_error }}</div>{% endif %}
+    {% if success %}<div class="success">{{ success }}</div>{% endif %}
+
+    <div class="admin-auth-tabs">
+      <button class="admin-auth-tab active" type="button" data-admin-auth="login">Login</button>
+      <button class="admin-auth-tab" type="button" data-admin-auth="create">Create Account</button>
+      <button class="admin-auth-tab" type="button" data-admin-auth="reset">Reset Password</button>
+    </div>
+
+    <form id="adminLoginPanel" class="admin-auth-panel active" method="post" action="{{ url_for('admin_login') }}">
+      <label>Email<input name="email" type="email" required></label>
+      <label>Password<input name="password" type="password" required></label>
+      <label class="check"><input name="remember" type="checkbox"> Remember me</label>
+      <button>Enter Admin Dashboard</button>
+      <a class="text-action" href="{{ url_for('login') }}">User login</a>
+    </form>
+
+    <form id="adminCreatePanel" class="admin-auth-panel" method="post" action="{{ url_for('admin_signup') }}">
+      <label>Name<input name="name" required></label>
+      <label>Email<input name="email" type="email" required></label>
+      <label>Mobile<input name="mobile" pattern="[0-9]{10}" required></label>
+      <label>Password<input name="password" type="password" minlength="6" required></label>
+      <label>Admin creation code<input name="admin_code" type="password" required></label>
+      <button>Create Admin Account</button>
+      <p class="muted">Use the configured admin creation code. Default for local development is admin123.</p>
+    </form>
+
+    <form id="adminResetPanel" class="admin-auth-panel" method="post" action="{{ url_for('admin_reset_password') }}">
+      <label>Admin Email<input name="email" type="email" required></label>
+      <label>New Password<input name="password" type="password" minlength="6" required></label>
+      <label>Admin creation code<input name="admin_code" type="password" required></label>
+      <button>Reset Password</button>
+    </form>
+  </div>
+</section>
+<script>
+  document.querySelectorAll('.admin-auth-tab').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.admin-auth-tab').forEach(item => item.classList.remove('active'));
+      document.querySelectorAll('.admin-auth-panel').forEach(item => item.classList.remove('active'));
+      button.classList.add('active');
+      const panel = button.dataset.adminAuth === 'create' ? 'adminCreatePanel' : button.dataset.adminAuth === 'reset' ? 'adminResetPanel' : 'adminLoginPanel';
+      document.getElementById(panel).classList.add('active');
+    });
+  });
+</script>
+{% endblock %}

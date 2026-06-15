@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="company-hero-card">
+    <div class="company-hero-main">
+        <div class="company-info">
+            <div>
+                <span class="section-eyebrow">Company overview</span>
+                <h2 id="companyNameDisplay">{{ company_name }}</h2>
+            </div>
+            <span class="badge">NSE</span>
+        </div>
+        <p class="company-hero-copy">{{ company_details }}</p>
+        <div class="company-hero-actions">
+            <div class="filter-group">
+                <label for="dateRange">Range</label>
+                <select id="dateRange" class="modern-select">
+                    <option value="1m" selected>Last 1 Month</option>
+                    <option value="3m">Last 3 Months</option>
+                    <option value="6m">Last 6 Months</option>
+                    <option value="1y">1 Year</option>
+                    <option value="3y">3 Years</option>
+                    <option value="5y">5 Years</option>
+                </select>
+            </div>
+            <button id="toggleAboutBtn" class="modern-btn" type="button">Show details</button>
+        </div>
+    </div>
+    <aside class="company-side-panel">
+        <span class="section-eyebrow">About</span>
+        <h3>Business summary</h3>
+        <p id="aboutCompanyContent" style="display: none;">{{ company_details }}</p>
+        <p class="muted-copy">The data cards and chart below continue using your current backend and chart logic.</p>
+    </aside>
+</section>
+
+<div class="dashboard-grid">
+    <div class="table-container info-table-card">
+        <div class="table-header">
+            <div>
+                <span class="section-eyebrow">Snapshot</span>
+                <h3>Current data</h3>
+            </div>
+        </div>
+        <div class="table-scroll">
+            <table id="dataTable" class="modern-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Open</th>
+                        <th>High</th>
+                        <th>Low</th>
+                        <th>Close</th>
+                        <th>Price (Rs.)</th>
+                        <th>Signal</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="chart-card">
+        <div class="chart-header-flex">
+            <div>
+                <span class="section-eyebrow">Price chart</span>
+                <h3>Historical trends</h3>
+            </div>
+            <div class="chart-toggles">
+                <label class="toggle-control"><input type="checkbox" id="togglePrice" checked> <span class="control-label">Price</span></label>
+                <label class="toggle-control"><input type="checkbox" id="toggleVolume" checked> <span class="control-label">Volume</span></label>
+                <label class="toggle-control"><input type="checkbox" id="toggleSMA" checked> <span class="control-label">SMA</span></label>
+                <label class="toggle-control"><input type="checkbox" id="toggleRSI" checked> <span class="control-label">RSI</span></label>
+            </div>
+        </div>
+        <div class="canvas-wrapper single-canvas-wrapper">
+            <canvas id="mainChart"></canvas>
+        </div>
+    </div>
+
+    <div class="interactive-comparison-container">
+        <div class="table-header comparison-header">
+            <div>
+                <span class="section-eyebrow">Peers</span>
+                <h3>Comparison companies</h3>
+            </div>
+            <span class="comparison-note">CMP is live and all remaining values come from the latest reported quarter.</span>
+        </div>
+
+        <div class="comparison-ui">
+            <div class="compare-search-wrapper">
+                <input type="text" id="compareSearchInput"
+                    placeholder="Search company to add for comparison"
+                    autocomplete="off">
+                <div id="compareSearchDropdown" class="search-dropdown compare-dropdown"></div>
+                <button id="addCompareBtn" class="modern-btn primary-btn" type="button">Add company</button>
+            </div>
+            <div id="compareTagsContainer" class="compare-tags"></div>
+        </div>
+
+        <div class="table-scroll" id="fundamentals-table-container">
+            <div id="compareEmptyMsg" class="empty-inline-state">
+                Search and add companies above to compare their fundamentals.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const COMPANY_NAME = "{{ company_name }}";
+
+    document.getElementById('toggleAboutBtn').addEventListener('click', function () {
+        const content = document.getElementById('aboutCompanyContent');
+        const isHidden = content.style.display === 'none';
+        content.style.display = isHidden ? 'block' : 'none';
+        this.textContent = isHidden ? 'Hide details' : 'Show details';
+    });
+</script>
+<script src="{{ url_for('static', filename='js/company.js') }}"></script>
+{% endblock %}

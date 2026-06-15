@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth">
+  <div class="auth-panel auth-compact">
+    <h1>MarketBuddy</h1>
+    <p>Welcome Buddy. Sign in and start tracking NSE/BSE stocks.</p>
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+    <div class="login-switch">
+      <span>User Login</span>
+      <label class="switch">
+        <input id="adminToggle" type="checkbox">
+        <i></i>
+      </label>
+      <span>Admin Login</span>
+    </div>
+
+    <form id="userLoginForm" class="login-form active" method="post" action="{{ url_for('login') }}">
+      <h2>User Login</h2>
+      <label>Email<input name="email" type="email" required></label>
+      <label>Password<input name="password" type="password" required></label>
+      <label class="check"><input name="remember" type="checkbox"> Remember me</label>
+      <button>Login</button>
+      <button class="text-action" type="button" data-auth-panel="signup">Are You New? Create a new account</button>
+    </form>
+
+    <form id="adminLoginForm" class="login-form" method="post" action="{{ url_for('admin_login') }}">
+      <h2>Admin Login</h2>
+      <label>Email<input name="email" type="email" required></label>
+      <label>Password<input name="password" type="password" required></label>
+      <button>Enter admin</button>
+      <p class="muted">Default: admin@marketbuddy.local / admin123</p>
+    </form>
+
+    <form id="signupForm" class="signup-panel" method="post" action="{{ url_for('signup') }}">
+      <div class="panel-head">
+        <h2>Create account</h2>
+        <button class="text-action" type="button" data-auth-panel="login">Back to login</button>
+      </div>
+      <label>User name<input name="name" required></label>
+      <label>Email verification<input name="email" type="email" required></label>
+      <label>Mobile verification<input name="mobile" pattern="[0-9]{10}" required></label>
+      <label>Password<input name="password" type="password" minlength="6" required></label>
+      <button>Create account</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page dashboard" data-user="{{ user_id }}">
+  <div class="dash-head">
+    <div>
+      <p class="eyebrow">Portfolio summary</p>
+      <h1>Your NSE/BSE command desk</h1>
+    </div>
+    <span class="market {{ 'open' if status.open else 'closed' }}">{{ status.label }} - {{ status.time }}</span>
+  </div>
+
+  <div class="cards">
+    <div class="card"><span>Stocks tracked</span><b id="stockCount">--</b></div>
+    <div class="card"><span>Market</span><b id="marketLabel">{{ status.label }}</b></div>
+    <div class="card"><span>Default Watchlist</span><b id="watchCount">--</b></div>
+  </div>
+
+  <section id="overview" class="tab-panel active">
+    <div class="two market-movers">
+      <div class="mover-card mover-card-gain">
+        <h2>Top gainers</h2>
+        <div id="gainers" class="list"></div>
+      </div>
+      <div class="mover-card mover-card-loss">
+        <h2>Top losers</h2>
+        <div id="losers" class="list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="watchlists" class="panel tab-panel">
+    <div class="panel-head">
+      <div>
+        <h2>Watchlists</h2>
+        <p class="muted">Create lists, open each list, add stocks, and review company information.</p>
+      </div>
+      <form id="createWatchForm" class="create-watch-form">
+        <input id="newWatchName" placeholder="New watchlist name">
+        <button id="newWatch" type="submit">Create watchlist</button>
+      </form>
+    </div>
+    <div class="watch-workspace">
+      <aside id="watchListNav" class="watch-list-nav"></aside>
+      <div id="watchDetail" class="watch-detail"></div>
+    </div>
+  </section>
+
+  <section id="search" class="panel tab-panel">
+    <h2>Stock search</h2>
+    <div class="rich-search-shell">
+      <input id="stockSearch" placeholder="Search company name, symbol, or sector" autocomplete="off">
+      <div id="searchDropdown" class="stock-autocomplete" aria-hidden="true"></div>
+      <p id="recentSearches" class="muted"></p>
+    </div>
+    <div id="searchResults" class="results"></div>
+  </section>
+
+  <section id="screener" class="panel tab-panel">
+    <div class="panel-head"><h2>Filter engine</h2><button id="addFilter">Add filter</button></div>
+    <div id="filters"></div>
+    <button id="runScreen">Apply filters</button>
+    <div id="screenResults" class="results"></div>
+  </section>
+
+  <section id="alerts" class="panel tab-panel">
+    <div class="panel-head">
+      <div>
+        <h2>Alerts Management</h2>
+        <p class="muted">Create, pause, edit, delete, and review triggered alert history.</p>
+      </div>
+    </div>
+    <div class="alert-form pro-alert-form">
+      <input id="alertSymbol" placeholder="Symbol e.g. INFY.NS">
+      <select id="alertCondition">
+        <option value=">">Price goes above</option>
+        <option value="<">Price falls below</option>
+        <option value="pct>">Daily % change exceeds</option>
+      </select>
+      <input id="alertTarget" type="number" placeholder="Target value">
+      <div class="channels">
+        <button class="chan active" data-channel="in-app">In app</button>
+        <button class="chan" data-channel="email">Email</button>
+        <button class="chan" data-channel="sms">SMS</button>
+        <button class="chan" data-channel="whatsapp">WhatsApp</button>
+      </div>
+      <button id="saveAlert">Create alert</button>
+    </div>
+    <h3>Active alerts</h3>
+    <div id="alertList" class="results"></div>
+    <h3>Alert history</h3>
+    <div id="alertHistory" class="results"></div>
+  </section>
+</section>
+{% endblock %}

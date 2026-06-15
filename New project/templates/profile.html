@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page profile-page" data-user="{{ user_id }}">
+  <header class="profile-hero">
+    <div class="profile-identity">
+      <span id="profileHeroAvatar" class="avatar avatar-xl">U</span>
+      <div>
+        <p class="eyebrow">Account workspace</p>
+        <h1 id="profileHeroName">My Profile</h1>
+        <p id="profileHeroEmail" class="muted">Loading account...</p>
+      </div>
+    </div>
+    <div class="profile-meta">
+      <span>Member Since</span>
+      <b id="profileMemberSince">--</b>
+    </div>
+  </header>
+
+  <div class="profile-shell">
+    <aside class="profile-sidebar" aria-label="Profile sections">
+      <button class="profile-nav-item active" data-profile-section="dashboard" type="button">Dashboard</button>
+      <button class="profile-nav-item" data-profile-section="watchlists" type="button">My Watchlists</button>
+      <button class="profile-nav-item" data-profile-section="alerts" type="button">Alerts</button>
+      <button class="profile-nav-item" data-profile-section="saved" type="button">Saved Screens</button>
+      <button class="profile-nav-item" data-profile-section="settings" type="button">Account Settings</button>
+      <button class="profile-nav-item" data-profile-section="security" type="button">Security</button>
+      <a class="profile-nav-item danger" href="{{ url_for('logout') }}">Logout</a>
+    </aside>
+
+    <section class="profile-content" aria-live="polite">
+      <div id="profileDashboard" class="profile-section active">
+        <div class="profile-grid stats-grid">
+          <article class="profile-card"><span>Watchlists</span><b id="profileWatchCount">--</b></article>
+          <article class="profile-card"><span>Saved Stocks</span><b id="profileStockCount">--</b></article>
+          <article class="profile-card"><span>Active Alerts</span><b id="profileAlertCount">--</b></article>
+        </div>
+        <article class="profile-card">
+          <h2>Recent Searches</h2>
+          <div id="profileHistory" class="profile-list"></div>
+        </article>
+      </div>
+
+      <div id="profileWatchlists" class="profile-section">
+        <article class="profile-card">
+          <div class="section-title-row">
+            <div><h2>My Watchlists</h2><p class="muted">Review and manage your saved market lists.</p></div>
+            <a class="soft-action" href="{{ url_for('dashboard') }}#watchlists">Create New</a>
+          </div>
+          <div id="profileWatchlistRows" class="management-list"></div>
+        </article>
+      </div>
+
+      <div id="profileAlerts" class="profile-section">
+        <article class="profile-card">
+          <div class="section-title-row">
+            <div><h2>Alerts</h2><p class="muted">Edit delivery rules and pause signals without deleting them.</p></div>
+            <a class="soft-action" href="{{ url_for('dashboard') }}#alerts">New Alert</a>
+          </div>
+          <div id="profileAlertRows" class="management-list"></div>
+        </article>
+      </div>
+
+      <div id="profileSaved" class="profile-section">
+        <article class="profile-card">
+          <h2>Saved Screens</h2>
+          <div class="saved-screen-grid">
+            <div><b>Quality Compounders</b><span>ROCE, sales growth, debt filters</span></div>
+            <div><b>Value Opportunities</b><span>P/E, dividend yield, 52-week range</span></div>
+            <div><b>Momentum Watch</b><span>RSI, price strength, recent volume</span></div>
+          </div>
+        </article>
+      </div>
+
+      <div id="profileSettings" class="profile-section">
+        <article class="profile-card">
+          <h2>Account Settings</h2>
+          <form id="profileSettingsForm" class="settings-form">
+            <label>Change Name<input id="settingsName" type="text" required></label>
+            <label>Change Email<input id="settingsEmail" type="email" required></label>
+            <div class="form-actions"><button type="submit">Save Changes</button></div>
+          </form>
+        </article>
+        <article class="profile-card">
+          <h2>Change Password</h2>
+          <form id="profilePasswordForm" class="settings-form">
+            <label>Current Password<input id="currentPassword" type="password" autocomplete="current-password" required></label>
+            <label>New Password<input id="newPassword" type="password" autocomplete="new-password" minlength="6" required></label>
+            <div class="form-actions"><button type="submit">Update Password</button></div>
+          </form>
+        </article>
+      </div>
+
+      <div id="profileSecurity" class="profile-section">
+        <article class="profile-card">
+          <div class="security-row">
+            <div><h2>Two-factor authentication</h2><p class="muted">Add an extra confirmation step to future sign-ins.</p></div>
+            <label class="switch security-switch"><input id="twoFactorToggle" type="checkbox"><i></i></label>
+          </div>
+        </article>
+        <article class="profile-card">
+          <div class="section-title-row">
+            <div><h2>Active Login Sessions</h2><p class="muted">Current browser sessions associated with this account.</p></div>
+            <button id="logoutAllDevices" class="danger-action" type="button">Logout from all devices</button>
+          </div>
+          <div class="session-list">
+            <div><b>Current session</b><span>Windows desktop - active now</span></div>
+            <div><b>Remembered login</b><span>Last verified with your saved credentials</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</section>
+{% endblock %}

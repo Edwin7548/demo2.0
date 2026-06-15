@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="admin-shell">
+  <aside class="admin-sidebar">
+    <h2>Admin</h2>
+    <a class="{{ 'active' if page == 'dashboard' else '' }}" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+    <a class="{{ 'active' if page == 'users' else '' }}" href="{{ url_for('admin_users') }}">Users</a>
+    <a class="{{ 'active' if page == 'alerts' else '' }}" href="{{ url_for('admin_alerts') }}">Alerts</a>
+    <a class="{{ 'active' if page == 'api-settings' else '' }}" href="{{ url_for('admin_api_settings') }}">API Settings</a>
+    <a class="{{ 'active' if page == 'logs' else '' }}" href="{{ url_for('admin_logs') }}">Logs</a>
+    <a href="{{ url_for('logout') }}">Logout</a>
+  </aside>
+
+  <main class="admin-main">
+    {% if page == 'dashboard' %}
+    <div class="admin-title-row">
+      <div>
+        <p class="eyebrow">Admin dashboard</p>
+        <h1>Platform control room</h1>
+      </div>
+      <span class="admin-notify-count">{{ notifications|length }} notifications</span>
+    </div>
+    <div class="admin-cards">
+      {% for label, value in stats.items() %}
+      <div class="card"><span>{{ label }}</span><b>{{ value }}</b></div>
+      {% endfor %}
+    </div>
+    <div class="admin-grid">
+      <section class="admin-panel">
+        <h2>Stock API Status</h2>
+        <div class="admin-kv"><span>Provider</span><b>{{ settings.stock_provider }}</b></div>
+        <div class="admin-kv"><span>API Status</span><b class="status-badge good">{{ settings.status }}</b></div>
+        <div class="admin-kv"><span>Connection</span><b class="status-badge good">Fallback Ready</b></div>
+      </section>
+      <section class="admin-panel">
+        <h2>SMS API Status</h2>
+        <div class="admin-kv"><span>Provider</span><b>{{ settings.sms_provider }}</b></div>
+        <div class="admin-kv"><span>API Key</span><b class="status-badge {{ 'good' if settings.sms_api_key else 'warn' }}">{{ 'Configured' if settings.sms_api_key else 'Missing' }}</b></div>
+        <div class="admin-kv"><span>Last checked</span><b>{{ settings.updated_at }}</b></div>
+      </section>
+      <section class="admin-panel">
+        <h2>Database Status</h2>
+        <div class="admin-kv"><span>Host</span><b>Local SQLite</b></div>
+        <div class="admin-kv"><span>Database</span><b>MarketBuddy</b></div>
+        <div class="admin-kv"><span>Status</span><b class="status-badge good">Connected</b></div>
+      </section>
+    </div>
+    <div class="admin-grid two-col">
+      <section class="admin-panel">
+        <h2>User Growth</h2>
+        <div class="mini-chart">
+          {% for row in user_growth %}
+          <div style="height: {{ 20 + row.value * 18 }}px"><span>{{ row.value }}</span></div>
+          {% endfor %}
+        </div>
+      </section>
+      <section class="admin-panel">
+        <h2>Alert Activity</h2>
+        <div class="mini-chart alert-chart">
+          {% for row in alert_activity %}
+          <div style="height: {{ 20 + row.created * 18 }}px"><span>{{ row.created }}</span></div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+    {% elif page == 'users' %}
+    <div class="admin-title-row"><h1>User Management</h1></div>
+    <form class="admin-filter-row" method="get">
+      <input name="q" value="{{ q }}" placeholder="Search name, email, or phone">
+      <select name="status">
+        <option value="">All statuses</option>
+        {% for item in ['Active','Inactive','Suspended'] %}
+        <option value="{{ item }}" {{ 'selected' if status == item else '' }}>{{ item }}</option>
+        {% endfor %}
+      </select>
+      <button>Filter</button>
+    </form>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Status</th><th>Role</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for user in users %}
+          <tr>
+            <td>{{ user.id }}</td><td>{{ user.name }}</td><td>{{ user.email }}</td><td>{{ user.mobile }}</td><td>{{ user.created_at }}</td>
+            <td><span class="status-badge {{ 'good' if user.status == 'Active' else 'warn' }}">{{ user.status }}</span></td>
+            <td>{{ user.role }}</td>
+            <td class="admin-actions">
+              {% for action,label in [('activate','Activate'),('deactivate','Deactivate'),('suspend','Suspend'),('make-admin','Make Admin'),('remove-admin','Remove Admin'),('delete','Delete')] %}
+              <form method="post" action="{{ url_for('admin_user_action', uid=user.id, action=action) }}" {% if action == 'delete' %}onsubmit="return confirm('Delete this user?')"{% endif %}>
+                <button>{{ label }}</button>
+              </form>
+              {% endfor %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Page {{ page_no }} of {{ total_pages }}</p>
+    {% elif page == 'alerts' %}
+    <div class="admin-title-row"><h1>Alert Management</h1></div>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>User</th><th>Symbol</th><th>Condition</th><th>Target</th><th>Method</th><th>Email</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for alert in alerts %}
+          <tr>
+            <td>{{ alert.user_name or '-' }}</td><td>{{ alert.symbol }}</td><td>{{ alert.condition }}</td><td>{{ alert.target }}</td><td>{{ alert.channel }}</td><td>{{ alert.user_email or '-' }}</td>
+            <td><span class="status-badge {{ 'good' if alert.enabled and not alert.triggered else 'warn' }}">{{ 'Disabled' if not alert.enabled else 'Triggered' if alert.triggered else 'Active' }}</span></td>
+            <td>{{ alert.created_at }}</td>
+            <td class="admin-actions">
+              <form method="post" action="{{ url_for('admin_alert_action', alert_id=alert.id, action='enable') }}"><button>Enable</button></form>
+              <form method="post" action="{{ url_for('admin_alert_action', alert_id=alert.id, action='disable') }}"><button>Disable</button></form>
+              <form method="post" action="{{ url_for('admin_alert_action', alert_id=alert.id, action='delete') }}" onsubmit="return confirm('Delete this alert?')"><button>Delete</button></form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% elif page == 'api-settings' %}
+    <div class="admin-title-row"><h1>API Settings</h1></div>
+    <form class="admin-settings-form" method="post">
+      <section class="admin-panel">
+        <h2>Stock API Provider</h2>
+        <label>Provider<select name="stock_provider">
+          {% for item in ['Alpha Vantage','Yahoo Finance','Finnhub','Polygon','Twelve Data'] %}
+          <option {{ 'selected' if settings.stock_provider == item else '' }}>{{ item }}</option>
+          {% endfor %}
+        </select></label>
+        <label>API Key<input name="stock_api_key" value="{{ settings.stock_api_key or '' }}"></label>
+        <label>Secret Key<input name="stock_secret_key" value="{{ settings.stock_secret_key or '' }}"></label>
+      </section>
+      <section class="admin-panel">
+        <h2>SMS Provider</h2>
+        <label>Provider<select name="sms_provider">
+          {% for item in ['Fast2SMS','Twilio','MSG91','TextLocal','AWS SNS'] %}
+          <option {{ 'selected' if settings.sms_provider == item else '' }}>{{ item }}</option>
+          {% endfor %}
+        </select></label>
+        <label>SMS API Key<input name="sms_api_key" value="{{ settings.sms_api_key or '' }}"></label>
+        <label>Sender ID<input name="sender_id" value="{{ settings.sender_id or '' }}"></label>
+        <label>Secret Token<input name="sms_secret" value="{{ settings.sms_secret or '' }}"></label>
+      </section>
+      <button>Save Configuration</button>
+    </form>
+    {% elif page == 'logs' %}
+    <div class="admin-title-row"><h1>Activity Logs</h1></div>
+    <form class="admin-filter-row" method="get">
+      <input name="start" type="date" value="{{ start }}">
+      <input name="end" type="date" value="{{ end }}">
+      <select name="action">
+        <option value="">All actions</option>
+        {% for item in ['Login','Logout','Signup','User Update','User Delete','Alert Create','Alert Trigger','API Update','Admin Action','Failed Login'] %}
+        <option value="{{ item }}" {{ 'selected' if action == item else '' }}>{{ item }}</option>
+        {% endfor %}
+      </select>
+      <button>Filter</button>
+    </form>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Date</th><th>User</th><th>Action</th><th>Details</th><th>IP Address</th></tr></thead>
+        <tbody>
+          {% for log in logs %}
+          <tr><td>{{ log.created_at }}</td><td>{{ log.user_name or log.user_email or '-' }}</td><td>{{ log.action }}</td><td>{{ log.details }}</td><td>{{ log.ip_address }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </main>
+</section>
+{% endblock %}
