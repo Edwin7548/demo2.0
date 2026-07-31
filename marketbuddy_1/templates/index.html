@@ -1,0 +1,858 @@
+{% extends "base.html" %}
+
+{% block title %}Market Buddy | Stock Tracking & Analysis{% endblock %}
+
+{% block content %}
+<!-- Single Login / Auth Section -->
+<div id="auth-wrapper" class="auth-wrapper">
+    <div class="auth-card">
+        <div class="brand-header">
+            <div class="brand-icon">⚡</div>
+            <div class="brand-title">Market Buddy</div>
+        </div>
+
+        <!-- Login Form -->
+        <div id="login-box">
+            <h2 class="auth-title">Welcome Back</h2>
+            <p class="auth-subtitle">Sign in to manage your watchlists and technical alerts.</p>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" required placeholder="trader@marketbuddy.com"
+                        value="demo@marketbuddy.com">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required placeholder="••••••••" value="password123">
+                </div>
+                <button type="submit" class="btn-primary">Sign In to Dashboard</button>
+            </form>
+            <div id="loginMsg" class="msg-banner"></div>
+            <div class="auth-toggle">
+                Don't have an account? <a href="#" id="showRegister">Create Account</a>
+            </div>
+        </div>
+
+        <!-- Register Form (Hidden initially) -->
+        <div id="register-box" style="display: none;">
+            <h2 class="auth-title">Create Account</h2>
+            <p class="auth-subtitle">Join Market Buddy to track live prices and set custom alerts.</p>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="regEmail">Email Address</label>
+                    <input type="email" id="regEmail" required placeholder="trader@marketbuddy.com">
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Password</label>
+                    <input type="password" id="regPassword" required placeholder="At least 8 characters">
+                </div>
+                <button type="submit" class="btn-primary">Create Free Account</button>
+            </form>
+            <div id="regMsg" class="msg-banner"></div>
+            <div class="auth-toggle">
+                Already have an account? <a href="#" id="showLogin">Sign In</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Application Shell (Shown after Login) -->
+<div id="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-left">
+            <a href="#" class="nav-brand">
+                <div class="brand-icon" style="width:30px; height:30px; font-size:0.9rem;">⚡</div>
+                <span class="brand-title" style="font-size:1.15rem;">Market Buddy</span>
+            </a>
+
+            <!-- Navigation Links -->
+            <ul class="nav-menu">
+                <li class="nav-item active" data-tab="dashboard">
+                    <span>📊</span> Dashboard
+                </li>
+                <li class="nav-item" data-tab="watchlist">
+                    <span>📋</span> Watchlist
+                </li>
+                <li class="nav-item" data-tab="portfolio">
+                    <span>💼</span> Portfolio
+                </li>
+                <li class="nav-item" data-tab="find-stock">
+                    <span>🔍</span> Find Stock
+                </li>
+                <li class="nav-item" data-tab="filter-engine"><span>⚙</span> Filter Engine</li>
+                <li class="nav-item" data-tab="alerts">
+                    <span>🔔</span> Alerts
+                </li>
+            </ul>
+        </div>        <div class="nav-right"><button type="button" class="app-theme-toggle" id="appThemeToggle" aria-label="Toggle light and dark mode"><span id="appThemeText">Light mode</span></button>
+            <div class="profile-menu" id="profileMenu">
+                <button type="button" class="profile-trigger" id="profileTrigger" aria-haspopup="true" aria-expanded="false">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <span id="userEmail">demo@marketbuddy.com</span>
+                    <span class="profile-chevron" aria-hidden="true">&#9662;</span>
+                </button>
+                <div class="profile-dropdown" id="profileDropdown" role="menu">
+                    <a class="profile-dropdown-item" id="profileLink" href="{{ url_for('profile.profile_page') }}" role="menuitem">Profile</a>
+                    <button type="button" class="profile-dropdown-item" id="settingsLink" role="menuitem">Settings</button>
+                    <button type="button" class="profile-dropdown-item profile-logout" id="logoutBtn" role="menuitem">Logout</button>
+                </div>
+            </div>
+        </div>    </header>
+
+    <!-- Main Content Area with Views -->
+    <main class="main-content">
+
+        <!-- 1. DASHBOARD VIEW -->
+        <section id="view-dashboard" class="tab-view active">
+
+            <!-- Market Status Banner -->
+            <div class="market-status-banner">
+                <div class="market-status-title">NSE/BSE Market Open</div>
+                <div class="market-status-time" id="marketTimestamp">Loading Market Data...</div>
+            </div>
+
+            <!-- 4 KPI Stat Cards Grid -->
+            <div class="ref-stats-grid">
+                <div class="ref-stat-card">
+                    <div class="ref-stat-num" id="statMyWatchlists">1</div>
+                    <div class="ref-stat-label">My Watchlists</div>
+                </div>
+
+                <div class="ref-stat-card">
+                    <div class="ref-stat-num" id="statStocksTracked">5</div>
+                    <div class="ref-stat-label">Stocks Tracked</div>
+                </div>
+
+                <div class="ref-stat-card">
+                    <div class="ref-stat-num" id="statActiveAlerts">0</div>
+                    <div class="ref-stat-label">Active Alerts</div>
+                </div>
+
+                <div class="ref-stat-card">
+                    <div class="ref-stat-num" id="statAlertsToday">0</div>
+                    <div class="ref-stat-label">Alerts Today</div>
+                </div>
+            </div>
+
+            <!-- My Default Watchlist Section -->
+            <div class="watchlist-section-header">
+                <h2 class="watchlist-section-title">My Default Watchlist</h2>
+                <button class="btn-view-all" onclick="switchTab('watchlist')">View All</button>
+            </div>
+
+            <div class="ref-table-card">
+                <div class="table-responsive">
+                    <table class="ref-data-table">
+                        <thead>
+                            <tr>
+                                <th>COMPANY</th>
+                                <th>LTP</th>
+                                <th>CHANGE</th>
+                                <th>CHANGE%</th>
+                                <th>VOLUME</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboard-watchlist-body">
+                            <!-- Populated dynamically from yfinance Live API -->
+                            <tr class="row-gain">
+                                <td><a href="#" class="company-link"
+                                        onclick="openCompanyDetailsPage('RELIANCE'); return false;">Reliance
+                                        Industries</a></td>
+                                <td>₹2,941.83</td>
+                                <td class="change-val up">▲ 28.03</td>
+                                <td><span class="pill-badge up">0.96%</span></td>
+                                <td>52,14,400</td>
+                            </tr>
+                            <tr class="row-loss">
+                                <td><a href="#" class="company-link"
+                                        onclick="openCompanyDetailsPage('TCS'); return false;">TCS</a></td>
+                                <td>₹3,543.13</td>
+                                <td class="change-val down">▼ -19.22</td>
+                                <td><span class="pill-badge down">-0.54%</span></td>
+                                <td>14,29,000</td>
+                            </tr>
+                            <tr class="row-loss">
+                                <td><a href="#" class="company-link"
+                                        onclick="openCompanyDetailsPage('INFY'); return false;">Infosys</a></td>
+                                <td>₹1,579.64</td>
+                                <td class="change-val down">▼ -14.76</td>
+                                <td><span class="pill-badge down">-0.93%</span></td>
+                                <td>36,61,000</td>
+                            </tr>
+                            <tr class="row-gain">
+                                <td><a href="#" class="company-link"
+                                        onclick="openCompanyDetailsPage('HDFCBANK'); return false;">HDFC Bank</a></td>
+                                <td>₹1,916.61</td>
+                                <td class="change-val up">▲ 8.71</td>
+                                <td><span class="pill-badge up">0.46%</span></td>
+                                <td>88,42,000</td>
+                            </tr>
+                            <tr class="row-gain">
+                                <td><a href="#" class="company-link"
+                                        onclick="openCompanyDetailsPage('ICICIBANK'); return false;">ICICI Bank</a></td>
+                                <td>₹1,390.70</td>
+                                <td class="change-val up">▲ 19.4</td>
+                                <td><span class="pill-badge up">1.41%</span></td>
+                                <td>64,23,000</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Top Gainers & Top Losers Section (Dashboard Only) -->
+            <div class="gainers-losers-grid">
+                <!-- Top Gainers Card -->
+                <div class="ref-table-card gainers-card">
+                    <h3 class="gl-title">Top gainers</h3>
+                    <div id="top-gainers-list" class="gl-list">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Top Losers Card -->
+                <div class="ref-table-card losers-card">
+                    <h3 class="gl-title">Top losers</h3>
+                    <div id="top-losers-list" class="gl-list">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- 2. WATCHLIST VIEW (Redesigned & Enhanced matching Reference Screenshots) -->
+        <section id="view-watchlist" class="tab-view">
+            <!-- Top Header Bar -->
+            <div class="wl-header-bar">
+                <h1 class="view-title" style="margin:0;">Watchlist</h1>
+                <div class="wl-header-actions">
+                    <button class="wl-btn wl-btn-light" id="openIndustryWatchlistBtn">🏭 Industry Watchlist</button>
+                    <button class="wl-btn wl-btn-primary" id="openNewWatchlistBtn">+ New Watchlist</button>
+                </div>
+            </div>
+
+            <!-- Watchlist Main 2-Column Grid -->
+            <div class="wl-main-grid">
+                <!-- Left Sidebar: YOUR LISTS -->
+                <div class="wl-sidebar-card">
+                    <div class="wl-sidebar-title">YOUR LISTS</div>
+                    <div class="wl-sidebar-menu" id="watchlistSidebarMenu">
+                        <!-- Populated dynamically -->
+                        <div class="wl-menu-item active" data-id="default">
+                            <span>Default Watchlist</span>
+                            <span class="wl-star">⭐</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Main Card: Table & Subheader Toolbar -->
+                <div class="wl-content-card">
+                    <!-- Table Toolbar -->
+                    <div class="wl-toolbar">
+                        <div class="wl-toolbar-title-group">
+                            <h2 class="wl-title" id="activeWatchlistName">Default Watchlist</h2>
+                            <span class="wl-stock-count" id="activeWatchlistCount">6 stocks</span>
+                        </div>
+
+                        <div class="wl-toolbar-actions">
+                            <!-- Industry Filter Button + Dropdown Popover -->
+                            <div style="position:relative;">
+                                <button class="wl-btn wl-btn-outline" id="toggleIndustryFilterBtn">🏭 Industry</button>
+                                <div id="industryFilterPopover" class="wl-popover" style="display:none;">
+                                    <div class="wl-popover-title">Filter by Industry</div>
+                                    <div class="wl-popover-list" id="industryFilterList">
+                                        <label class="wl-check-item"><input type="checkbox" id="chkAllIndustry" checked>
+                                            <span>Check All</span></label>
+                                        <label class="wl-check-item"><input type="checkbox" class="chk-ind"
+                                                value="Banking & Finance" checked> <span>Banking &
+                                                Finance</span></label>
+                                        <label class="wl-check-item"><input type="checkbox" class="chk-ind"
+                                                value="IT & Technology" checked> <span>IT & Technology</span></label>
+                                        <label class="wl-check-item"><input type="checkbox" class="chk-ind"
+                                                value="Energy & Oil" checked> <span>Energy & Oil</span></label>
+                                        <label class="wl-check-item"><input type="checkbox" class="chk-ind"
+                                                value="Pharma & Healthcare" checked> <span>Pharma &
+                                                Healthcare</span></label>
+                                        <label class="wl-check-item"><input type="checkbox" class="chk-ind"
+                                                value="Automobile" checked> <span>Automobile</span></label>
+                                        <label class="wl-check-item"><input type="checkbox" class="chk-ind" value="FMCG"
+                                                checked> <span>FMCG</span></label>
+                                        <label class="wl-check-item"><input type="checkbox" class="chk-ind"
+                                                value="Metals & Mining" checked> <span>Metals & Mining</span></label>
+                                        <label class="wl-check-item"><input type="checkbox" class="chk-ind"
+                                                value="Infrastructure" checked> <span>Infrastructure</span></label>
+                                        <label class="wl-check-item"><input type="checkbox" class="chk-ind"
+                                                value="Telecom" checked> <span>Telecom</span></label>
+                                        <label class="wl-check-item"><input type="checkbox" class="chk-ind"
+                                                value="Realty" checked> <span>Realty</span></label>
+                                        <label class="wl-check-item"><input type="checkbox" class="chk-ind"
+                                                value="Power" checked> <span>Power</span></label>
+                                        <label class="wl-check-item"><input type="checkbox" class="chk-ind"
+                                                value="Fintech" checked> <span>Fintech</span></label>
+                                    </div>
+                                    <button class="wl-btn wl-btn-primary btn-block" id="applyIndustryFilterBtn"
+                                        style="margin-top:12px; width:100%;">Apply</button>
+                                    <button class="wl-btn wl-btn-outline btn-block" id="cancelIndustryFilterBtn" style="margin-top:8px; width:100%;">Cancel</button>
+                                </div>
+                            </div>
+
+                            <button class="wl-btn wl-btn-outline" id="exportWatchlistCsvBtn">↓ Export</button>
+                            <button class="wl-btn wl-btn-outline" id="openEditColumnsBtn">⚙️ Edit Columns</button>
+                            <button class="wl-btn wl-btn-primary" id="openAddStockModalBtn">+ Add Stock</button>
+                        </div>
+                    </div>
+
+                    <!-- Table Container with Horizontal Scroll -->
+                    <div class="table-responsive watchlist-table-scroll">
+                        <table class="ref-data-table wl-table">
+                            <thead>
+                                <tr id="watchlistTableHeaderRow">
+                                    <th data-col="company">COMPANY</th>
+                                    <th data-col="symbol">SYMBOL</th>
+                                    <th data-col="price">LTP RS.</th>
+                                    <th data-col="change">PRICE CHANGE</th>
+                                    <th data-col="pe">P/E</th>
+                                    <th data-col="market_cap">MAR CAP RS.CR.</th>
+                                    <th data-col="div_yield">DIV YLD %</th>
+                                    <th data-col="np_qtr">NP QTR RS.CR.</th>
+                                    <th data-col="qtr_profit_var">QTR PROFIT VAR %</th>
+                                    <th data-col="sales_qtr">SALES QTR RS.CR.</th>
+                                    <th data-col="qtr_sales_var">QTR SALES VAR %</th>
+                                    <th data-col="roce">ROCE %</th>
+                                    <th data-col="actions">ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="watchlist-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- 3. PORTFOLIO VIEW -->
+        <section id="view-portfolio" class="tab-view">
+            <div class="portfolio-page">
+                <div class="portfolio-heading">
+                    <div>
+                        <span class="portfolio-eyebrow">Trading account</span>
+                        <h1 class="view-title">Portfolio</h1>
+                        <p class="view-subtitle">Track holdings, cash, allocation, and performance in one place.</p>
+                    </div>
+                    <div class="portfolio-heading-actions">
+                        <button type="button" class="portfolio-action-btn" onclick="openPortfolioAnalytics()">Analytics</button>
+                        <button type="button" class="portfolio-action-btn primary" onclick="loadPortfolioData()">Refresh</button>
+                    </div>
+                </div>
+
+                <div class="portfolio-stat-grid">
+                    <article class="portfolio-stat-card portfolio-stat-primary"><span>Total portfolio value</span><strong id="portfolioTotalValue">&#8377; &#8212;</strong><em id="portfolioHoldingsCount">0 holdings</em></article>
+                    <article class="portfolio-stat-card"><span>Today's P/L</span><strong id="portfolioTodayPnl">&#8377; &#8212;</strong><em>Based on today's quote change</em></article>
+                    <article class="portfolio-stat-card"><span>Overall P/L</span><strong id="portfolioOverallPnl">&#8377; &#8212;</strong><em id="portfolioOverallCost">Cost basis &#8377; &#8212;</em></article>
+                    <article class="portfolio-stat-card"><span>Net balance</span><strong id="portfolioNetBalance">&#8377; &#8212;</strong><em>Cash plus holdings</em></article>
+                </div>
+
+                <div class="portfolio-cash-grid">
+                    <div class="portfolio-section-card"><div class="portfolio-card-heading"><div><span class="portfolio-eyebrow">Cash summary</span><h2>Available funds</h2></div><span class="portfolio-card-icon">&#8377;</span></div><div class="portfolio-cash-list"><div><span>Available cash</span><strong id="portfolioAvailableCash">&#8377; &#8212;</strong></div><div><span>Outstanding buy amount</span><strong id="portfolioOutstandingBuy">&#8377; &#8212;</strong></div><div><span>Other blocked amount</span><strong id="portfolioBlockedAmount">&#8377; &#8212;</strong></div></div></div>
+                    <div class="portfolio-section-card portfolio-allocation-card"><div class="portfolio-card-heading"><div><span class="portfolio-eyebrow">Portfolio mix</span><h2>Portfolio Allocation</h2></div><label class="portfolio-allocation-select"><span class="sr-only">Allocation grouping</span><select id="portfolioAllocationMode" aria-label="Allocation grouping"><option value="sector">By Sector</option><option value="company">By Company</option></select></label></div><div id="portfolioAllocationChart" class="portfolio-allocation-chart"><div class="portfolio-empty">No holdings yet.</div></div></div>
+                </div>
+
+                <div class="portfolio-section-card portfolio-analytics-panel" id="portfolioAnalyticsPanel" hidden>
+                    <div class="portfolio-card-heading"><div><span class="portfolio-eyebrow">Portfolio analytics</span><h2>Exposure breakdown</h2></div><button type="button" class="portfolio-close-btn" onclick="openPortfolioAnalytics(false)">Close</button></div>
+                    <div class="portfolio-breakdown-grid"><div><h3>Sector allocation</h3><div id="portfolioSectorAllocation" class="portfolio-breakdown-list"></div></div><div><h3>Industry allocation</h3><div id="portfolioIndustryAllocation" class="portfolio-breakdown-list"></div></div></div>
+                </div>
+
+                <div class="portfolio-section-card portfolio-holdings-card"><div class="portfolio-card-heading"><div><span class="portfolio-eyebrow">Holdings summary</span><h2>Current positions</h2></div><span class="portfolio-card-note">Select a stock for details</span></div><div class="portfolio-table-scroll"><table class="ref-data-table portfolio-table portfolio-data-table" aria-label="Current portfolio positions"><thead><tr><th>Asset</th><th>Shares</th><th>Avg price</th><th>Current price</th><th>Market value</th><th>Today's change</th><th>Overall P/L</th><th>Allocation</th><th></th></tr></thead><tbody id="portfolio-table-body"><tr><td colspan="9" class="portfolio-loading">Loading portfolio...</td></tr></tbody></table></div></div>
+
+                <div class="portfolio-section-card" id="portfolioOrderHistory"><div class="portfolio-card-heading"><div><span class="portfolio-eyebrow">Order management</span><h2>Order History</h2></div><div class="portfolio-order-heading-actions"><span class="portfolio-card-note" id="portfolioOrderCount">Loading orders...</span><button type="button" class="portfolio-action-btn" onclick="focusPortfolioOrderHistory()">Order History</button></div></div><div class="portfolio-order-toolbar"><input id="portfolioOrderSearch" class="search-input" type="search" placeholder="Search stock, order ID, or client order ID" aria-label="Search orders"><select id="portfolioOrderStatus" aria-label="Filter by order status"><option value="">All statuses</option><option value="EXECUTED">Executed</option><option value="PENDING">Pending</option><option value="CANCELLED">Cancelled</option><option value="REJECTED">Rejected</option></select><select id="portfolioOrderSide" aria-label="Filter by buy or sell"><option value="">Buy &amp; Sell</option><option value="BUY">Buy</option><option value="SELL">Sell</option></select><label class="portfolio-order-date">From<input id="portfolioOrderFrom" type="date"></label><label class="portfolio-order-date">To<input id="portfolioOrderTo" type="date"></label></div><div class="portfolio-table-scroll"><table class="ref-data-table portfolio-table portfolio-data-table portfolio-orders-table" aria-label="Portfolio order history"><thead><tr><th>Date / Time</th><th>Order ID</th><th>Client Order ID</th><th>Stock</th><th>Buy / Sell</th><th>Quantity</th><th>Executed</th><th>Remaining</th><th>Order Price</th><th>Executed Price</th><th>Type</th><th>Status</th></tr></thead><tbody id="portfolio-orders-body"><tr><td colspan="12" class="portfolio-loading">Loading orders...</td></tr></tbody></table></div><div class="portfolio-order-footer"><span id="portfolioOrderPageInfo"></span><div><button type="button" class="portfolio-action-btn" id="portfolioOrderPrev">Previous</button><button type="button" class="portfolio-action-btn" id="portfolioOrderNext">Next</button></div></div></div>
+            </div>
+        </section>
+
+
+        <!-- 4. TRADE VIEW (opened from Watchlist Buy/Sell actions) -->
+        <section id="view-trade" class="tab-view">
+            <div class="trade-page">
+                <div class="view-header">
+                    <div>
+                        <h1 class="view-title">Trade</h1>
+                        <p class="view-subtitle">Review your order before placing it.</p>
+                    </div>
+                    <button type="button" class="wl-btn wl-btn-outline" onclick="switchTab('watchlist')">Back to Watchlist</button>
+                </div>
+                <form id="tradeForm" class="trade-card">
+                    <div class="trade-side-toggle"><label><input type="radio" name="tradeSide" value="BUY" checked> Buy</label><label><input type="radio" name="tradeSide" value="SELL"> Sell</label></div>
+                    <label class="trade-field">Stock<input id="tradeSymbol" readonly></label>
+                    <div class="trade-summary"><div><span>Last traded price</span><strong id="tradePrice">&#8377; &#8212;</strong></div><div><span>Available balance</span><strong id="tradeBalance">&#8377; &#8212;</strong></div><div><span>Holdings</span><strong id="tradeHoldings">0</strong></div></div>
+                    <label class="trade-field">Quantity<input id="tradeQuantity" type="number" min="0.000001" step="any" required></label>
+                    <div id="tradeEstimate" class="trade-estimate">Estimated order value: &#8377; &#8212;</div>
+                    <div id="tradeMessage" class="trade-message" role="status"></div>
+                    <button class="wl-btn wl-btn-primary trade-submit" type="submit">Review Buy Order</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 4. FIND STOCK VIEW -->
+        <section id="view-find-stock" class="tab-view">
+            <div class="find-stock-minimal">
+                <h1 class="view-title">Find Stock</h1>
+                <div class="company-search-field find-stock-search-field">
+                    <input type="text" id="stockSearchInput" class="search-input" autocomplete="off"
+                        placeholder="Search for a company..." aria-label="Search for a company">
+                    <div id="stockSearchDropdown" class="company-autocomplete" role="listbox" aria-label="Matching companies"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. FILTER ENGINE VIEW -->
+        <section id="view-filter-engine" class="tab-view">
+            <div class="filter-engine-page">
+                <div class="filter-engine-heading"><div><span class="filter-engine-eyebrow">Market intelligence</span><h1 class="view-title">Filter Engine</h1><p class="view-subtitle">Build a Screener-style shortlist from the metrics currently available in Market Buddy.</p></div><div class="filter-engine-summary"><strong id="filterEngineResultCount">—</strong><span>matching companies</span></div></div>
+                <div class="filter-engine-card">
+                    <div class="filter-engine-card-heading"><div><h2>Build your screen</h2><p>Combine filters with AND logic to narrow the results.</p></div><button type="button" class="wl-btn wl-btn-outline" id="filterEngineClear">Clear all</button></div>
+                    <div class="filter-engine-suggestion-row"><label class="filter-engine-field filter-engine-suggestion"><span>Quick suggestions</span><select id="filterEngineSuggestion"><option value="">Choose a popular screen...</option><option value="pe|lt|20">P/E Ratio &lt; 20</option><option value="pe|gt|30">P/E Ratio &gt; 30</option><option value="dividend_yield|gt|2">Dividend Yield &gt; 2%</option><option value="roce|gt|20">ROCE &gt; 20%</option><option value="profit_growth|gt|15">Profit Growth &gt; 15%</option><option value="sales_growth|gt|15">Revenue Growth &gt; 15%</option><option value="market_cap|gt|1000">Market Cap &gt; ₹1,000 Cr</option><option value="debt_to_equity|lt|0.5">Debt-to-Equity &lt; 0.5 (unsupported)</option><option value="week52_high|eq|true">52-Week High (unsupported)</option><option value="market_cap_category|eq|Large Cap">Large Cap</option><option value="market_cap_category|eq|Mid Cap">Mid Cap</option><option value="market_cap_category|eq|Small Cap">Small Cap</option></select></label><button type="button" class="wl-btn wl-btn-primary filter-engine-add" id="filterEngineAdd">+ Add filter</button></div>
+                    <div id="filterEngineRows" class="filter-engine-rows"></div><div class="filter-engine-actions-bar"><div id="filterEngineMessage" class="filter-engine-message" role="status"></div><button type="button" class="wl-btn wl-btn-primary" id="filterEngineApply">Apply Filter</button></div>
+                </div>
+                <div class="filter-engine-card filter-engine-results-card"><div class="filter-engine-card-heading"><div><h2>Company results</h2><p>Only fields supported by the current stock data source are shown.</p></div><button type="button" class="wl-btn wl-btn-light" id="filterEngineRefresh">Refresh data</button></div><div class="portfolio-table-scroll"><table class="ref-data-table filter-engine-table" aria-label="Filtered company results"><thead><tr><th>Company</th><th>Symbol</th><th>Price</th><th>Market Cap (₹ Cr)</th><th>Sector</th><th>P/E</th><th>EPS</th><th>ROCE</th><th>Dividend Yield</th><th>Profit Growth</th><th>Sales Growth</th><th>Exchange</th><th>Actions</th></tr></thead><tbody id="filterEngineResults"><tr><td colspan="13" class="portfolio-empty">Configure filters and click Apply Filter to view companies.</td></tr></tbody></table></div></div>
+            </div>
+        </section>
+        <!-- 6. ALERTS VIEW -->
+        <section id="view-alerts" class="tab-view">
+            <div class="alerts-page-heading">
+                <div><span class="alerts-eyebrow">Market monitoring</span><h1 class="view-title">Alerts Management</h1><p class="view-subtitle">Create, pause, edit, delete, and review triggered alert history.</p></div>
+                <div class="alerts-summary"><strong id="alertsActiveCount">0</strong><span>Active alerts</span></div>
+            </div>
+            <form id="alertsInlineForm" class="alerts-create-card">
+                <label class="alerts-field"><span>Stock symbol</span><input id="alertsSymbol" required placeholder="Symbol e.g. INFY.NS" autocomplete="off"></label>
+                <label class="alerts-field"><span>Condition</span><select id="alertsCondition"><option value="ABOVE">Price goes above</option><option value="BELOW">Price falls below</option></select></label>
+                <label class="alerts-field"><span>Target value</span><input id="alertsTarget" type="number" step="any" required placeholder="Target value"></label>
+                <div class="alerts-delivery"><span>Delivery</span><div><button class="alerts-channel active" data-alert-channel="IN_APP" type="button">In app</button><button class="alerts-channel" data-alert-channel="EMAIL" type="button">Email</button><button class="alerts-channel" data-alert-channel="SMS" type="button">SMS</button><button class="alerts-channel" data-alert-channel="WHATSAPP" type="button">WhatsApp</button></div></div>
+                <button class="alerts-create-button" type="submit">Create alert</button>
+                <div id="alertsInlineMessage" class="alerts-inline-message" role="status"></div>
+            </form>
+            <div class="alerts-section-heading"><div><h2>Active alerts</h2><p>Signals currently being monitored for your account.</p></div><button class="btn-sm btn-outline" id="createAlertBtn" type="button" onclick="openAlertModal()">Advanced alert</button></div>
+            <div id="alerts-active-list" class="alerts-card-list"></div>
+            <div id="alerts-empty" class="alerts-empty-state"><span class="alerts-empty-icon">!</span><strong>No active alerts</strong><span>Create an alert above to start monitoring a stock.</span></div>
+            <div class="alerts-section-heading alerts-history-heading"><div><h2>Alert history</h2><p>Review alerts that have been triggered.</p></div></div>
+            <div id="alerts-history-list" class="alerts-history-list"></div>
+            <div id="alerts-history-empty" class="alerts-empty-state compact"><span>No triggered alerts yet.</span></div>
+            <table class="alerts-compat-table" aria-hidden="true"><tbody id="alerts-table-body"></tbody><tbody id="alert-history-body"></tbody></table>
+        </section>        <section id="view-company-details" class="tab-view">
+            <!-- Back to Dashboard Link -->
+            <div style="margin-bottom: 16px;">
+                <a href="#" onclick="switchTab('dashboard'); return false;"
+                    style="color:var(--accent-primary); text-decoration:none; font-weight:600; font-size:0.9rem;">← Back
+                    to Dashboard</a>
+            </div>
+
+            <!-- Top Grid: Hero Box (Left) & Stacked About + Company Details Cards (Right) -->
+            <div class="cd-hero-grid">
+                <!-- Hero Details Box -->
+                <div class="cd-hero-card">
+                    <div class="cd-tag">NSE STOCK DETAIL</div>
+
+                    <div class="cd-title-row">
+                        <h1 class="cd-company-title" id="cdName">Kotak Mahindra Bank</h1>
+                        <div class="cd-price-box">
+                            <div class="cd-price" id="cdPrice">Rs 1,669.14</div>
+                            <div class="cd-pct-change" id="cdChange">+0.35%</div>
+                            <div class="cd-quote-sub">latest market quote</div>
+                        </div>
+                    </div>
+
+                    <div class="cd-sublinks-row">
+                        <a href="#" class="cd-link">Website</a>
+                        <span class="cd-ticker-pill" id="cdBse">BSE: KOTAKBANK</span>
+                        <span class="cd-ticker-pill" id="cdNse">NSE: KOTAKBANK.NS</span>
+                        <button class="cd-btn-add" id="cdAddToWatchlistBtn" type="button" onclick="openCompanyWatchlistPicker()">+ Add to Watchlist</button>
+                    </div>
+
+                    <!-- Search Switcher Box -->
+                    <div class="cd-switcher-box">
+                        <div class="cd-switcher-label">Switch company</div>
+                        <div class="company-search-field cd-switcher-field">
+                            <input type="text" class="cd-switcher-input" id="cdSwitchInput" autocomplete="off"
+                                placeholder="Search another company or symbol (e.g. INFY, TCS, RELIANCE)..." aria-label="Switch company">
+                            <div id="cdSwitchDropdown" class="company-autocomplete" role="listbox" aria-label="Matching companies"></div>
+                        </div>
+                    </div>
+
+                    <!-- Compact 6-Metric Key Grid -->
+                    <div class="cd-metrics-grid">
+                        <div class="cd-metric-item">
+                            <span class="cd-m-label">Market Cap</span>
+                            <span class="cd-m-val" id="cdMarketCap">Rs 925765 Cr.</span>
+                        </div>
+                        <div class="cd-metric-item">
+                            <span class="cd-m-label">Current Price</span>
+                            <span class="cd-m-val" id="cdCurrentPrice">Rs 1657.70</span>
+                        </div>
+                        <div class="cd-metric-item">
+                            <span class="cd-m-label">High / Low</span>
+                            <span class="cd-m-val" id="cdHighLow">Rs 2050.84 / 1251.36</span>
+                        </div>
+                        <div class="cd-metric-item">
+                            <span class="cd-m-label">Stock P/E</span>
+                            <span class="cd-m-val" id="cdPe">24.76</span>
+                        </div>
+                        <div class="cd-metric-item">
+                            <span class="cd-m-label">Dividend Yield</span>
+                            <span class="cd-m-val" id="cdDivYield">2.33%</span>
+                        </div>
+                        <div class="cd-metric-item">
+                            <span class="cd-m-label">RSI</span>
+                            <span class="cd-m-val" id="cdRsi">27.02</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Stacked ABOUT & COMPANY DETAILS Cards -->
+                <div class="cd-right-column">
+                    <!-- About Company Card (Top) -->
+                    <div class="cd-about-card">
+                        <h3 class="cd-about-title">ABOUT</h3>
+                        <p class="cd-about-text" id="cdAboutText">
+                            Kotak Mahindra Bank is tracked in MarketBuddy with live-style price movement, screening
+                            metrics, watchlist support, and alert-ready technical data for NSE/BSE workflows.
+                        </p>
+                    </div>
+
+                    <!-- Company Details Card (Placed immediately below ABOUT) -->
+                    <div class="cd-about-card" style="margin-top:16px;">
+                        <h3 class="cd-about-title">COMPANY DETAILS</h3>
+                        <p id="cdCompanyDesc" style="color:var(--text-secondary); line-height:1.5; font-size:0.88rem;">
+                            Kotak Mahindra Bank currently trades at Rs 1657.70 with market cap of Rs 925765 Cr. The
+                            stock can be added to watchlists, screened through filters, and monitored with price alerts.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Section 2: Screener.in Style Interactive Stock Chart -->
+            <div class="cd-chart-card">
+                <div class="cd-chart-controls-header">
+                    <!-- Supported chart time ranges -->
+                    <div class="cd-pill-group" id="timeframePills">
+                        <button class="cd-pill" data-period="1D">1D</button>
+                        <button class="cd-pill" data-period="1W">1W</button>
+                        <button class="cd-pill" data-period="1M">1M</button>
+                        <button class="cd-pill" data-period="3M">3M</button>
+                        <button class="cd-pill active" data-period="6M">6M</button>
+                        <button class="cd-pill" data-period="1Y">1Y</button>
+                        <button class="cd-pill" data-period="5Y">5Y</button>
+                        <button class="cd-pill" data-period="MAX">MAX</button>
+                        <button class="cd-pill" id="toggleCustomDateBtn" data-period="CUSTOM">Custom</button>
+                    </div>
+
+                    <!-- Right Controls matching reference image: Price, PE Ratio, More v, Alerts -->
+                    <div class="cd-pill-group">
+                        <button class="cd-pill active" id="btnModePrice">Price</button>
+                        <button class="cd-pill" id="btnModePe">PE Ratio</button>
+                        <button class="cd-pill" id="btnModeMore">More <span>∨</span></button>
+                        <button class="cd-pill btn-alerts-pill" id="btnModeAlerts">🔔 Alerts</button>
+                    </div>
+                </div>
+
+                <!-- Custom Date Range Bar (Collapsible) -->
+                <div id="customDateBar" class="custom-date-bar" style="display:none;">
+                    <label>Start Date: <input type="date" id="startDatePicker"></label>
+                    <label>End Date: <input type="date" id="endDatePicker"></label>
+                    <button class="btn-sm btn-accent" id="applyCustomDateBtn">Apply Date Range</button>
+                </div>
+
+                <div class="cd-chart-metrics" aria-label="Current market metrics">
+                    <div class="cd-chart-metric"><span>Open</span><strong id="cdOpen">&#8377; 1,739.59</strong></div>
+                    <div class="cd-chart-metric"><span>High</span><strong id="cdHigh">&#8377; 1,739.59</strong></div>
+                    <div class="cd-chart-metric"><span>Low</span><strong id="cdLow">&#8377; 1,657.70</strong></div>
+                    <div class="cd-chart-metric"><span>Close</span><strong id="cdClose">&#8377; 1,678.33</strong></div>
+                    <div class="cd-chart-metric"><span>Volume</span><strong id="cdVolume">23,96,402</strong></div>
+                </div>
+
+                <!-- Chart Canvas Container -->
+                <div class="cd-chart-container" style="position:relative;">
+                    <svg id="screenerChartSvg" width="100%" height="380" viewBox="0 0 1200 380"
+                        preserveAspectRatio="none">
+                        <!-- Screener.in Chart rendered dynamically in JS -->
+                    </svg>
+                    <!-- Hover Tooltip -->
+                    <div id="screenerTooltip" class="screener-tooltip" style="display:none;"></div>
+                </div>
+
+                <div id="peSeriesControls" class="pe-series-controls" aria-label="P/E chart series">
+                    <button type="button" class="pe-series-toggle selected" data-series="pe"><span>●</span> PE</button>
+                    <button type="button" class="pe-series-toggle selected" data-series="median"><span>●</span> Median PE = <strong id="medianPeValue">—</strong></button>
+                    <button type="button" class="pe-series-toggle selected" data-series="eps"><span>●</span> TTM EPS</button>
+                </div>
+
+                <!-- Metric Summary Pills -->
+                <div class="cd-summary-pills-row" style="display:none;">
+                    <div class="cd-stat-pill">
+                        <span class="cd-s-label">Price on NSE</span>
+                        <span class="cd-s-val" id="cdPillPrice">Rs 1,672.69</span>
+                    </div>
+                    <div class="cd-stat-pill">
+                        <span class="cd-s-label">50 DMA</span>
+                        <span class="cd-s-val" id="cdPill50Dma">1,725.41</span>
+                    </div>
+                    <div class="cd-stat-pill">
+                        <span class="cd-s-label">200 DMA</span>
+                        <span class="cd-s-val" id="cdPill200Dma">1,725.41</span>
+                    </div>
+                    <div class="cd-stat-pill">
+                        <span class="cd-s-label">Volume</span>
+                        <span class="cd-s-val" id="cdPillVolume">23,96,402</span>
+                    </div>
+                </div>
+
+                <!-- Series Checkboxes matching bottom legend of reference image -->
+                <div class="cd-checkboxes-row" id="priceSeriesControls">
+                    <label class="cd-checkbox-item"><input type="checkbox" id="chkPrice" checked> <span
+                            class="dot purple"></span> Price on NSE</label>
+                    <label class="cd-checkbox-item"><input type="checkbox" id="chk50Dma" checked> <span
+                            class="dot orange"></span> 50 DMA</label>
+                    <label class="cd-checkbox-item"><input type="checkbox" id="chk200Dma" checked> <span
+                            class="dot grey"></span> 200 DMA</label>
+                    <label class="cd-checkbox-item"><input type="checkbox" id="chkVolume" checked> <span
+                            class="dot bar"></span> Volume</label>
+                </div>
+            </div>
+
+
+            <!-- GROWTH SNAPSHOT Box -->
+            <div class="ref-table-card" style="padding:24px; margin-bottom:28px;">
+                <h3 class="gl-title" style="padding:0 0 16px 0;">GROWTH SNAPSHOT</h3>
+                <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:16px;">
+                    <div class="cd-growth-row">
+                        <span style="color:var(--text-secondary); font-size:0.9rem;">Profit Growth</span>
+                        <span style="font-weight:700; font-size:0.95rem;" id="cdProfitGrowth">32.35%</span>
+                    </div>
+                    <div class="cd-growth-row">
+                        <span style="color:var(--text-secondary); font-size:0.9rem;">Revenue Growth</span>
+                        <span style="font-weight:700; font-size:0.95rem;" id="cdRevenueGrowth">0.72%</span>
+                    </div>
+                    <div class="cd-growth-row">
+                        <span style="color:var(--text-secondary); font-size:0.9rem;">Volume</span>
+                        <span style="font-weight:700; font-size:0.95rem;" id="cdGrowthVolume">2,396,402</span>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<div id="portfolioOrderModal" class="modal-overlay" style="display:none;" onclick="if(event.target===this)closePortfolioOrderDetails()"><div class="modal-card portfolio-order-modal-card"><div class="modal-header"><div><h2 id="portfolioOrderModalTitle">Order details</h2><div id="portfolioOrderModalSubtitle" class="wl-modal-subtitle"></div></div><button class="modal-close" type="button" onclick="closePortfolioOrderDetails()">&times;</button></div><div class="modal-body" id="portfolioOrderModalBody"></div></div></div><!-- Alert creation modal -->
+<div id="alertModalOverlay" class="modal-overlay" style="display:none;" onclick="if(event.target===this)closeAlertModal()">
+  <div class="modal-card alert-reference-card">
+    <div class="modal-header"><div><h2 id="alertModalTitle" class="alert-reference-title">Alerts for Company</h2><div class="wl-modal-subtitle">Choose conditions to monitor</div></div><button class="modal-close" onclick="closeAlertModal()">&times;</button></div>
+    <form id="alertForm" class="alert-reference-body">
+      <input id="alertId" type="hidden"><input id="alertSymbol" type="hidden">
+      <div class="alert-reference-section"><div class="alert-section-heading">Price <span id="alertCurrentPrice" class="current-value">currently —</span></div><div class="alert-presets"><button type="button" class="alert-preset" onclick="setAlertPreset('PRICE','ABOVE')">Price goes above X</button><button type="button" class="alert-preset" onclick="setAlertPreset('PRICE','BELOW')">Price falls below X</button><button type="button" class="alert-preset" onclick="setAlertPreset('PRICE','ABOVE')">Price goes above 2,878 (20%)</button><button type="button" class="alert-preset" onclick="setAlertPreset('PRICE','BELOW')">Price falls below 1,918 (20%)</button><button type="button" class="alert-preset" onclick="setAlertPreset('PRICE','ABOVE')">Price goes above 200DMA</button><button type="button" class="alert-preset" onclick="setAlertPreset('PRICE','BELOW')">Price falls below 50DMA</button></div></div>
+      <div class="alert-reference-section"><div class="alert-section-heading">Price to Earnings <span id="alertCurrentPe" class="current-value">currently —</span></div><div class="alert-presets"><button type="button" class="alert-preset" onclick="setAlertPreset('PE','ABOVE')">PE reaches X</button><button type="button" class="alert-preset" onclick="setAlertPreset('PE','ABOVE')">PE goes above median</button><button type="button" class="alert-preset" onclick="setAlertPreset('PE','ABOVE')">PE doubles</button></div></div>
+      <div class="alert-config-grid"><label>Company<input id="alertCompany" required placeholder="Tata Consultancy Services"></label><label>Alert Type<select id="alertType"><option value="PRICE">Price</option><option value="PERCENT_CHANGE">Percentage Change</option><option value="VOLUME">Volume</option><option value="MARKET_CAP">Market Cap</option><option value="PE">P/E Ratio</option></select></label><label>Condition<select id="alertCondition"><option value="ABOVE">Goes above</option><option value="BELOW">Falls below</option></select></label><label>Target Value<input id="alertTarget" type="number" step="any" required></label><label>Frequency<select id="alertFrequency"><option>ONCE</option><option>DAILY</option><option>CONTINUOUS</option></select></label><label>Status<select id="alertStatus"><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select></label></div>
+      <div class="alert-reference-footer"><span>Alerts run once a day. <span class="info-dot">i</span></span><button type="button" class="btn-sm btn-outline" onclick="closeAlertModal()">CANCEL</button><button class="btn-sm btn-accent">SAVE</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Company Details Modal (kept for fallback preview) -->
+<div id="companyModalOverlay" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+        <div class="modal-header">
+            <div>
+                <h2 id="modalCompanyName" style="font-size:1.4rem; font-weight:700;">Loading...</h2>
+                <div id="modalCompanySymbol" style="color:var(--text-secondary); font-size:0.9rem;">Symbol</div>
+            </div>
+            <button class="modal-close" onclick="closeCompanyDetails()">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+            <div class="detail-grid">
+                <div class="detail-metric">
+                    <span class="detail-label">Current Price</span>
+                    <span class="detail-val" id="modalPrice">-</span>
+                </div>
+                <div class="detail-metric">
+                    <span class="detail-label">Change</span>
+                    <span class="detail-val" id="modalChange">-</span>
+                </div>
+                <div class="detail-metric">
+                    <span class="detail-label">Open</span>
+                    <span class="detail-val" id="modalOpen">-</span>
+                </div>
+                <div class="detail-metric">
+                    <span class="detail-label">High</span>
+                    <span class="detail-val" id="modalHigh">-</span>
+                </div>
+                <div class="detail-metric">
+                    <span class="detail-label">Low</span>
+                    <span class="detail-val" id="modalLow">-</span>
+                </div>
+                <div class="detail-metric">
+                    <span class="detail-label">Prev Close</span>
+                    <span class="detail-val" id="modalPrevClose">-</span>
+                </div>
+                <div class="detail-metric">
+                    <span class="detail-label">Volume</span>
+                    <span class="detail-val" id="modalVolume">-</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================
+     WATCHLIST MODALS — Top-level DOM (correct placement)
+     ================================================================ -->
+
+<!-- Modal 1: Create Custom Watchlist -->
+<div id="customWatchlistModalOverlay" class="modal-overlay wl-modal-overlay" style="display:none;" onclick="if(event.target===this)closeModal('customWatchlistModalOverlay')">
+    <div class="modal-card wl-modal-card">
+        <div class="modal-header">
+            <div>
+                <h2 class="wl-modal-title">Create New Watchlist</h2>
+                <div class="wl-modal-subtitle">Build a custom watchlist to track your favourite stocks</div>
+            </div>
+            <button class="modal-close" onclick="closeModal('customWatchlistModalOverlay')">&times;</button>
+        </div>
+        <form id="createCustomWatchlistForm" autocomplete="off" onsubmit="return false;">
+            <div class="form-group wl-form-group">
+                <label class="wl-form-label">Watchlist Name</label>
+                <input type="text" id="customWlName" required placeholder="e.g. Tech Leaders" class="wl-modal-input" autofocus>
+            </div>
+            <button type="submit" class="wl-btn wl-btn-primary" style="width:100%; padding:13px; font-size:0.95rem; margin-top:8px;">Create Watchlist</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal 2: Create Industry Watchlist -->
+<div id="industryWatchlistModalOverlay" class="modal-overlay wl-modal-overlay" style="display:none;" onclick="if(event.target===this)closeModal('industryWatchlistModalOverlay')">
+    <div class="modal-card wl-modal-card">
+        <div class="modal-header">
+            <div>
+                <h2 class="wl-modal-title">Create Industry Watchlist</h2>
+                <div class="wl-modal-subtitle">Auto-add stocks by sector with price filters</div>
+            </div>
+            <button class="modal-close" onclick="closeModal('industryWatchlistModalOverlay')">&times;</button>
+        </div>
+        <form id="createIndustryWatchlistForm" autocomplete="off" onsubmit="return false;">
+            <div class="form-group wl-form-group">
+                <label class="wl-form-label">Watchlist Name</label>
+                <input type="text" id="indWlName" required placeholder="e.g. Banking Picks" class="wl-modal-input">
+            </div>
+            <div class="form-group wl-form-group">
+                <label class="wl-form-label">Industry / Sector</label>
+                <select id="indWlSector" class="wl-modal-select">
+                    <option value="Banking &amp; Finance">Banking &amp; Finance</option>
+                    <option value="IT &amp; Technology">IT &amp; Technology</option>
+                    <option value="Energy &amp; Oil">Energy &amp; Oil</option>
+                    <option value="Pharma &amp; Healthcare">Pharma &amp; Healthcare</option>
+                    <option value="Automobile">Automobile</option>
+                    <option value="FMCG">FMCG</option>
+                    <option value="Metals &amp; Mining">Metals &amp; Mining</option>
+                    <option value="Infrastructure">Infrastructure</option>
+                    <option value="Telecom">Telecom</option>
+                    <option value="Realty">Realty</option>
+                    <option value="Power">Power</option>
+                    <option value="Fintech">Fintech</option>
+                </select>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                <div class="form-group wl-form-group">
+                    <label class="wl-form-label">Min Price (&#8377;)</label>
+                    <input type="number" id="indWlMinPrice" placeholder="e.g. 100" class="wl-modal-input" min="0">
+                </div>
+                <div class="form-group wl-form-group">
+                    <label class="wl-form-label">Max Price (&#8377;)</label>
+                    <input type="number" id="indWlMaxPrice" placeholder="e.g. 5000" class="wl-modal-input" min="0">
+                </div>
+            </div>
+            <div class="form-group wl-form-group">
+                <label class="wl-form-label">Market Cap</label>
+                <select id="indWlMarketCap" class="wl-modal-select">
+                    <option value="Any">Any</option>
+                    <option value="Large Cap">Large Cap (&gt; &#8377;20,000 Cr)</option>
+                    <option value="Mid Cap">Mid Cap (&#8377;5,000 &ndash; &#8377;20,000 Cr)</option>
+                    <option value="Small Cap">Small Cap (&lt; &#8377;5,000 Cr)</option>
+                </select>
+            </div>
+            <button type="submit" class="wl-btn wl-btn-primary" style="width:100%; margin-top:12px; padding:13px; font-size:0.95rem;">Create Industry Watchlist</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal 3: Edit Columns -->
+<div id="editColumnsModalOverlay" class="modal-overlay wl-modal-overlay" style="display:none;" onclick="if(event.target===this)closeModal('editColumnsModalOverlay')">
+    <div class="modal-card wl-modal-card" style="max-width:400px;">
+        <div class="modal-header">
+            <h2 class="wl-modal-title" style="display:flex;align-items:center;gap:8px;">&#9881;&#65039; Edit Columns</h2>
+            <button class="modal-close" onclick="closeModal('editColumnsModalOverlay')">&times;</button>
+        </div>
+        <div class="wl-edit-columns-list">
+            <label class="wl-check-item"><input type="checkbox" class="chk-col-toggle" value="symbol" checked> <span>Symbol</span></label>
+            <label class="wl-check-item"><input type="checkbox" class="chk-col-toggle" value="price" checked> <span>LTP Rs.</span></label>
+            <label class="wl-check-item"><input type="checkbox" class="chk-col-toggle" value="change" checked> <span>Price Change</span></label>
+            <label class="wl-check-item"><input type="checkbox" class="chk-col-toggle" value="pe" checked> <span>P/E</span></label>
+            <label class="wl-check-item"><input type="checkbox" class="chk-col-toggle" value="market_cap" checked> <span>Mar Cap Rs.Cr.</span></label>
+            <label class="wl-check-item"><input type="checkbox" class="chk-col-toggle" value="div_yield" checked> <span>Div Yld %</span></label>
+            <label class="wl-check-item"><input type="checkbox" class="chk-col-toggle" value="np_qtr" checked> <span>NP Qtr Rs.Cr.</span></label>
+            <label class="wl-check-item"><input type="checkbox" class="chk-col-toggle" value="qtr_profit_var" checked> <span>Qtr Profit Var %</span></label>
+            <label class="wl-check-item"><input type="checkbox" class="chk-col-toggle" value="sales_qtr" checked> <span>Sales Qtr Rs.Cr.</span></label>
+            <label class="wl-check-item"><input type="checkbox" class="chk-col-toggle" value="qtr_sales_var" checked> <span>Qtr Sales Var %</span></label>
+            <label class="wl-check-item"><input type="checkbox" class="chk-col-toggle" value="roce" checked> <span>ROCE %</span></label>
+        </div>
+        <button class="wl-btn wl-btn-primary" id="saveColumnsBtn" style="width:100%; margin-top:20px; padding:13px; font-size:0.95rem;">Done</button>
+    </div>
+</div>
+
+<!-- Modal: Choose a watchlist for the current company -->
+<div id="companyWatchlistPickerOverlay" class="modal-overlay wl-modal-overlay" style="display:none;" onclick="if(event.target===this)closeCompanyWatchlistPicker()">
+    <div class="modal-card wl-modal-card company-watchlist-picker">
+        <div class="modal-header">
+            <div>
+                <h2 class="wl-modal-title">Add to Watchlist</h2>
+                <div class="wl-modal-subtitle" id="companyWatchlistPickerSubtitle">Choose a watchlist for this company</div>
+            </div>
+            <button class="modal-close" type="button" onclick="closeCompanyWatchlistPicker()">&times;</button>
+        </div>
+        <div id="companyWatchlistPickerMessage" class="company-watchlist-message" role="status"></div>
+        <div id="companyWatchlistOptions" class="company-watchlist-options"></div>
+        <div id="companyWatchlistEmpty" class="company-watchlist-empty" style="display:none;">
+            <p>No watchlists found. Please create a watchlist first.</p>
+            <button type="button" class="wl-btn wl-btn-primary" id="createWatchlistFromCompanyBtn">Create New Watchlist</button>
+        </div>
+        <div class="company-watchlist-picker-footer">
+            <button type="button" class="wl-btn wl-btn-outline" onclick="closeCompanyWatchlistPicker()">Cancel</button>
+            <button type="button" class="wl-btn wl-btn-primary" id="confirmCompanyWatchlistBtn" disabled>Add Company</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 4: Add Stock with Autocomplete -->
+<div id="addStockModalOverlay" class="modal-overlay wl-modal-overlay" style="display:none;" onclick="if(event.target===this)closeModal('addStockModalOverlay')">
+    <div class="modal-card wl-modal-card">
+        <div class="modal-header">
+            <div>
+                <h2 class="wl-modal-title">Add Stock to Watchlist</h2>
+                <div class="wl-modal-subtitle">Type company name to search and add</div>
+            </div>
+            <button class="modal-close" onclick="closeModal('addStockModalOverlay')">&times;</button>
+        </div>
+        <div style="position:relative; margin-bottom:12px;">
+            <input type="text" id="addStockSearchInput" placeholder="Search company (e.g. Reliance, Infosys, HDFC)..." class="wl-modal-input" autocomplete="off">
+            <div id="addStockAutocompleteDropdown" class="wl-autocomplete-dropdown" style="display:none;"></div>
+        </div>
+        <div id="addStockSelectedBox" style="display:none; padding:12px 14px; background:rgba(99,102,241,0.08); border:1px solid rgba(99,102,241,0.3); border-radius:8px; margin-bottom:14px;">
+            <span style="font-size:0.82rem; color:var(--text-secondary);">Selected:</span>
+            <strong id="selectedCompanyName" style="display:block; font-size:1rem; color:var(--accent-primary); margin-top:2px;">&#8212;</strong>
+        </div>
+        <button class="wl-btn wl-btn-primary" id="confirmAddStockBtn" style="width:100%; padding:13px; font-size:0.95rem;" disabled>Add to Watchlist</button>
+    </div>
+</div>
+
+{% endblock %}
